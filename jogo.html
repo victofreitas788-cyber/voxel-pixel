@@ -337,7 +337,7 @@ html{--s:calc(min(100vw,211.11vh)/760)}
 /* ===== MENU DE CONFIGURAÇÕES + EDITOR DE HUD ===== */
 html{--k:.4px}
 #emo{translate:var(--tx,0px) var(--ty,0px);scale:var(--sc,1);transform-origin:center}
-#joy,#run,#fire,#fire2,#jump,#wp,#scope,#gloo{translate:var(--tx,0px) var(--ty,0px);scale:var(--sc,1);transform-origin:center}
+#joy,#run,#fire,#fire2,#jump,#wp,#scope,#gloo,#kit{translate:var(--tx,0px) var(--ty,0px);scale:var(--sc,1);transform-origin:center}
 #cfg,#hed{position:fixed;inset:0;display:none;font-family:Silkscreen,"Arial Black",Impact,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
 #cfg{z-index:30;background:#17131f;overflow:hidden}
 #cfg.on,#hed.on{display:block}
@@ -418,6 +418,8 @@ body.hedit #scopeov{display:none!important}
 #emo.on{transform:scale(.92);opacity:1;filter:brightness(1.25)}
 body.hedit #emo{display:flex!important;z-index:21!important;outline:calc(var(--k)*3) dashed rgba(255,255,255,.75);outline-offset:calc(var(--k)*4);cursor:move;touch-action:none}
 body.hedit #emo.hsel{outline:calc(var(--k)*6) solid #ffc107}
+body.hedit #kit{display:flex!important;z-index:21!important;outline:calc(var(--k)*3) dashed rgba(255,255,255,.75);outline-offset:calc(var(--k)*4);cursor:move;touch-action:none}
+body.hedit #kit.hsel{outline:calc(var(--k)*6) solid #ffc107}
 body.spc #emo{display:none!important}   /* transparência MÉDIA igual em todos os controles */
 #gloo{display:none;position:fixed;z-index:3;right:calc(236px + env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:0;border:0;background:none;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center;cursor:pointer}
 #gloo img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;-webkit-user-drag:none}
@@ -2094,9 +2096,9 @@ const ROWS=[
  ['x4','MIRA 4X','A SENSIBILIDADE DA CÂMERA AO MIRAR COM A MIRA 4X.'],
  ['vert','VERTICAL','QUANTO A MIRA SOBE/DESCE AO ARRASTAR O DEDO. ALTO DEMAIS = SOBE DEMAIS; BAIXO DEMAIS = SOBE POUCO. COMECE EM 70 E AJUSTE.']];
 const GTXT={suave:['SUAVE','MAIS FPS E MENOS CALOR. IDEAL PARA CELULAR FRACO.'],padrao:['PADRÃO','EQUILÍBRIO ENTRE QUALIDADE E DESEMPENHO.'],ultra:['ULTRA','MAIS DETALHES E SOMBRAS. USA MAIS BATERIA.']};
-const HID=['joy','run','fire','fire2','jump','wp','scope','gloo','emo'];
-const HNAME={joy:'JOYSTICK',run:'BOTÃO DE CORRER',fire:'BOTÃO DE TIRO',fire2:'BOTÃO DE TIRO 2',jump:'BOTÃO DE PULO',wp:'PAINEL DE ARMAS',scope:'BOTÃO DE MIRAR',gloo:'BOTÃO DO GELO',emo:'BOTÃO DE EMOTE'};
-const HBASE={joy:.6,run:.36,fire:.36,fire2:.36,jump:.36,scope:.36,wp:.8,gloo:.5,emo:.36};
+const HID=['joy','run','fire','fire2','jump','wp','scope','gloo','emo','kit'];
+const HNAME={joy:'JOYSTICK',run:'BOTÃO DE CORRER',fire:'BOTÃO DE TIRO',fire2:'BOTÃO DE TIRO 2',jump:'BOTÃO DE PULO',wp:'PAINEL DE ARMAS',scope:'BOTÃO DE MIRAR',gloo:'BOTÃO DO GELO',emo:'BOTÃO DE EMOTE',kit:'KIT MÉDICO'};
+const HBASE={joy:.6,run:.36,fire:.36,fire2:.36,jump:.36,scope:.36,wp:.8,gloo:.5,emo:.36,kit:.92};
 const HDEF=()=>{const o={};HID.forEach(i=>o[i]={s:100,o:100,x:0,y:0});return o};
 function mergeH(src){const o=HDEF();if(src)HID.forEach(i=>{const c=src[i];if(c){o[i].s=+c.s||100;o[i].o=+c.o||100;o[i].x=+c.x||0;o[i].y=+c.y||0}});return o}
 let HC=mergeH(ld('mc_hudcfg')),HW=null,hOpen=false,hSel='fire';
@@ -2108,6 +2110,7 @@ function hudApply(cfg){HID.forEach(id=>{const el=$(id),c=cfg[id];if(!el)return;
  el.style.opacity=c.o===100?'':String(((HBASE[id]||1)*c.o/100).toFixed(3))})}
 hudApply(HC);
 
+window.__hudApply=()=>hudApply(HC);   // usado pelo kit médico (criado em outro bloco) para aplicar posição/tamanho salvos
 // ---------- CONSTRUÇÃO DO DOM ----------
 const cfg=document.createElement('div');cfg.id='cfg';
 let rowsHtml='';
@@ -2312,6 +2315,7 @@ function buildMock(){
   else if(id==='jump'){d.style.borderRadius='50%';d.style.overflow='hidden';d.innerHTML=el.innerHTML}
   else if(id==='gloo'){d.style.overflow='hidden';d.innerHTML=el.innerHTML}
    else if(id==='emo'){d.style.background='rgba(18,18,28,.6)';d.style.border='2px solid rgba(255,255,255,.6)';d.style.boxSizing='border-box';d.style.borderRadius='8%';d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';d.innerHTML=el.innerHTML.replace('<svg','<svg style="width:58%;height:58%"')}
+  else if(id==='kit'){d.style.background='rgba(40,40,40,.5)';d.style.border='2px solid rgba(255,255,255,.55)';d.style.boxSizing='border-box';d.style.borderRadius='8%';d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';const sv=el.querySelector('svg');d.innerHTML=sv?sv.outerHTML.replace('<svg','<svg style="width:80%;height:80%"'):''}
   else{d.style.background=bg+' center/100% 100% no-repeat';d.style.borderRadius='8%'}
   v.appendChild(d)});
  box.appendChild(v);
@@ -2403,7 +2407,7 @@ function hSnap(id){const c=HW[id],T=10;let r=$(id).getBoundingClientRect();
  hGuide(bx?bx.at:null,by?by.at:null)}
 ['pointerdown','pointermove','pointerup'].forEach(n=>{hed.addEventListener(n,e=>e.stopPropagation())});
 // arrastar / selecionar botões (captura antes dos controles do jogo)
-addEventListener('pointerdown',e=>{if(!hOpen)return;const el=e.target.closest&&e.target.closest('#joy,#run,#fire,#fire2,#jump,#wp,#scope,#gloo,#emo');if(!el)return;
+addEventListener('pointerdown',e=>{if(!hOpen)return;const el=e.target.closest&&e.target.closest('#joy,#run,#fire,#fire2,#jump,#wp,#scope,#gloo,#emo,#kit');if(!el)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();hedSel(el.id);
  drag={id:el.id,pid:e.pointerId,px:e.clientX,py:e.clientY,x:HW[el.id].x,y:HW[el.id].y}},true);
 addEventListener('pointermove',e=>{if(!hOpen||!drag||e.pointerId!==drag.pid)return;e.stopPropagation();
@@ -5398,6 +5402,7 @@ function netRemote0(F,dt){
  if(F.dead){F.lab.visible=false;return}
  if(r.x==null){animF(F,dt,false,null);return}
  if(window.NETX&&F.bot==null&&F.skv!==(r.sk==null?99:r.sk)){F.skv=(r.sk==null?99:r.sk);try{const t=NETX.skinTex(F.skv);if(t){F.mats.forEach(m=>{if(m.map&&(m.map===window.SKIN_DEFTEX||m.map===F.skt)){m.map=t;if(m.color)m.color.set(0xffffff);m.needsUpdate=true}});F.skt=t}}catch(e){}}   // skin do outro jogador: aplica e REAPLICA se ele trocar
+ if(r.hc!=null){if(F.hcv!=null&&r.hc!==F.hcv&&r.rd===RD&&r.h!=null&&r.h>F.hp&&!F.dead){F.hp=Math.min(F.max,r.h);F.sent=F.hp;F.fg.scale.x=F.hp/F.max}F.hcv=r.hc}   /* a vítima se curou (kit): sobe a vida que EU vejo dela; antes ficava presa em 0 e meus tiros paravam de dar dano ("imortal") */
  if(r.rd===RD&&r.h!=null&&(r.h<F.hp||(r.h<=0&&!F.dead))){specDmgShow(F,F.hp-r.h);F.hp=Math.min(F.hp,r.h);F.sent=F.hp;F.fg.scale.x=F.hp/F.max;F.fl=.12;if(F.hp<=0){if(F.st)F.st.d++;F.dead=true;F.t=0;F.bar.visible=false;checkEnd();return}}   // a VÍTIMA é quem decide a morte
  if(F.ally&&window.MST&&r.mk!=null){MST.ak=r.mk;MST.ad=r.md||0}
  const pl=F.bot==null;
@@ -5465,7 +5470,7 @@ else if(e.k==='s'){const F=e.bi!=null?(QM?[AL,...EN].find(f=>f&&f.bot===e.bi):EN
 let _nM=null,_nS='',_nT=0,_nbS='',_nbT=0;
 setInterval(()=>{if(!window.NETM||!AR.on||!window.NETX)return;if(_nM!==window.NETM){_nM=window.NETM;_nS='';_nbS='';_nT=_nbT=0}
  const q=v=>Math.round(v*100)/100,now=performance.now(),live=!BAR.on&&PHP>0&&!window.__spec;
- const st={x:q(player.position.x),y:q(player.position.y),z:q(player.position.z),r:q(player.rotation.y),h:PHP,
+ const st={x:q(player.position.x),y:q(player.position.y),z:q(player.position.z),r:q(player.rotation.y),h:PHP,hc:window.__healN||0,
   f:(now-(window.__lf||0)<(EQ==='deagle'?560:260)&&live)?1:0,a:(firing&&live)?1:0,j:onG?0:1,rl:RL.on?1:0,
   rd:RD,g:NETG(EQ),mk:(window.MST&&MST.k)||0,md:Math.round((window.MST&&MST.d)||0),mdd:(window.MST&&MST.dd)||0,sw:SC[0],sl:SC[1]};
  const key=JSON.stringify(st);
@@ -5855,6 +5860,7 @@ window.__deathPose=function(D,t){
  const b=document.createElement('button');b.id='kit';b.setAttribute('aria-label','Kit médico');
  b.innerHTML='<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="6" height="3" fill="#9aa3ab"/><rect x="6" y="2" width="4" height="1" fill="#4b525a"/><rect x="1" y="4" width="14" height="10" fill="#eef1f3"/><rect x="1" y="13" width="14" height="1" fill="#aab2b9"/><rect x="7" y="6" width="2" height="6" fill="#d32f2f"/><rect x="5" y="8" width="6" height="2" fill="#d32f2f"/></svg><b>'+KMAX+'</b>';
  document.body.appendChild(b);
+ try{window.__hudApply&&window.__hudApply()}catch(e){}   /* aplica a posição salva no editor de HUD */
  const inMatch=()=>state==='game'&&AR.on&&!window.__WATCH;
  const ok=()=>inMatch()&&!window.__spec&&!AR.end&&PHP>0&&!(window.BAR&&BAR.on);
  const toast=t=>{try{say(t)}catch(e){}};
@@ -5869,7 +5875,7 @@ window.__deathPose=function(D,t){
   iv=setInterval(()=>{
    if(!ok()){stop();paint();return}
    const p=Math.min(1,(performance.now()-t0)/(USE*1000));b.style.setProperty('--p',(p*100)+'%');
-   if(p>=1){stop();PHP=Math.min(200,PHP+HEAL);paintHP();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}paint()}
+   if(p>=1){stop();PHP=Math.min(200,PHP+HEAL);window.__healN=(window.__healN||0)+1;paintHP();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}paint()}
   },50);
  }
  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();useKit()});
