@@ -2183,6 +2183,7 @@ document.body.appendChild(cfg);
    else if(r.st==='ok'){say('CÓDIGO RESGATADO! '+r.n.toUpperCase()+' ENVIADO PARA O CORREIO · COLETE LÁ','#3ddc84');inp.value=''}
    else if(r.st==='owned')say('VOCÊ JÁ POSSUI ESTE ITEM ('+r.n.toUpperCase()+')','#ff9a1f');
    else if(r.st==='used')say('CÓDIGO JÁ UTILIZADO','#ff4a3a');
+   else if(r.st==='expired')say('CÓDIGO EXPIRADO','#ff4a3a');
    else if(r.st==='full')say('CÓDIGO ESGOTADO · LIMITE DE RESGATES ATINGIDO','#ff4a3a');
    else if(r.st==='offline')say('SEM CONEXÃO ONLINE. TENTE NOVAMENTE','#ff9a1f');
    else if(r.st==='error')say('ERRO AO RESGATAR. TENTE NOVAMENTE','#ff4a3a');
@@ -3382,6 +3383,7 @@ window.__mfRedeem=function(code){
   const ref=db.ref('social/codes/'+code);
   ref.once('value').then(sn=>{const v=sn.val();
    if(!v||typeof v.r!=='number'||!XITEM(v.r))return end({st:'invalid'});
+   if(typeof v.x==='number'&&v.x<Date.now())return end({st:'expired'});   /* VALIDADE: código vencido (campo x vem do painel ADM) */
    const id=v.r,it=XITEM(id),mine=!!(v.u&&v.u.uid===uid&&String(v.u.id)===me);
     if(v.m===1){   /* CÓDIGO GLOBAL (PARA TODOS): não tem dono único; cada conta resgata 1x em ul/<uid> */
      if(XHAS(id)||mailPend(id))return end({st:'owned',n:it.n});
@@ -6978,12 +6980,12 @@ var MNT=null;
     var m=MNT;
     if(m&&m.on)prep();
     if(!m||!m.on||allowed()){if(ov){ov.remove();ov=null}return}
-    var lk=safe(m.link),key=lk;
+    var lk=safe(m.link),mg=String(m.msg||'').slice(0,200),key=lk+'|'+mg;
     if(ov&&ov._k===key)return;
     if(ov)ov.remove();
     ov=document.createElement('div');ov.id='mnt';ov._k=key;
     var h='<div class="t1">EM MANUTENÇÃO</div><div class="t2">'+(lk?'O JOGO FOI ATUALIZADO.<br>ENTRE PELO LINK NOVO:':'VOLTAMOS EM BREVE.')+'</div>';
-    ov.innerHTML=h;
+    ov.innerHTML=h;if(mg){var t2=ov.querySelector('.t2');if(t2)t2.textContent=mg}
     if(lk){var d=document.createElement('div');d.className='lk';d.textContent=lk;var a=document.createElement('a');a.className='bt';a.href=lk;a.target='_blank';a.rel='noopener';a.textContent='ABRIR JOGO NOVO';ov.append(d,a)}
     var hb=document.createElement('button');hb.setAttribute('aria-label','');hb.style.cssText='position:absolute;right:0;bottom:0;width:70px;height:70px;opacity:0;border:0;background:none;padding:0';
     var n=0,tm=0;hb.onclick=function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0},2500);if(n>=10){n=0;askCode()}};
@@ -6997,7 +6999,7 @@ var MNT=null;
     else if(Array.isArray(nr))nr.forEach(function(x){if(x&&typeof x==='object')addN(x.n||x.name||x.nome);else addN(x)});
     else if(nr&&typeof nr==='object')Object.keys(nr).forEach(function(k){var x=nr[k];if(typeof x==='string')addN(x);else if(x&&typeof x==='object')addN(x.n||x.name||x.nome||k);else addN(k)});
     var rv=v&&(v.ver!=null?v.ver:(v.minVer!=null?v.minVer:(v.version!=null?v.version:v.versao)));
-    MNT={on:(v&&+v.on)?1:0,link:String((v&&v.link)||''),keys:Object.keys(kl),kl:kl,names:nl,ver:String(rv==null?'':rv).trim()};
+    MNT={on:(v&&+v.on)?1:0,link:String((v&&v.link)||''),keys:Object.keys(kl),kl:kl,names:nl,ver:String(rv==null?'':rv).trim(),msg:String((v&&v.msg)||'').slice(0,200)};
     try{if(MNT.on)localStorage.setItem('mc_maint',JSON.stringify(MNT));else localStorage.removeItem('mc_maint')}catch(e){}
     paintM();try{window.__mtPaint&&window.__mtPaint()}catch(e){}};
   window.__maint=function(){return MNT};
