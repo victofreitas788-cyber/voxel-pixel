@@ -6684,6 +6684,7 @@ function csOver(S){
  let rows=[];try{rows=JSON.parse(S.rows||'[]')}catch(e){}
  const P=CSM.P,res={w:S.w,how:S.how,a:S.a,b:S.b,n:S.n,hist:S.hist||'',rows:rows,me:CSM.me,team:CSM.team,ranked:!!P.ranked,online:!!P.online,dur:S.dur||0};
  const wm=S.w===CSM.team;AR.on=true;AR.end=true;
+ if(CSM.team===0||CSM.team===1){try{window.MFBW&&MFBW.end(wm)}catch(_b){}}   /* sequência de BOOYAH: vitória soma, derrota/empate zera */
  try{res.rank=window.CSUI&&CSUI.settle(res)}catch(e){console.warn(e)}
  try{window.nlXp&&nlXp()}catch(e){}
  if(wm)mfBooyah();else banner(S.w===2?'e':'l');
@@ -11086,9 +11087,9 @@ function show(){
   setTimeout(close,6500)}
  window.MFBW={
   n:function(){return S.n},s:function(){return S.s},best:function(){return S.b},
-  end:function(win){
+  end:function(win){win=(win===true);
    if(win){S.n++;S.s++;if(S.s>S.b)S.b=S.s;sv();pub();repaint();setTimeout(show,4300)}
-   else{if(S.s!==0){S.s=0;sv();pub();repaint()}}
+   else{S.s=0;sv();pub();repaint()}
   },
   show:show
  };
