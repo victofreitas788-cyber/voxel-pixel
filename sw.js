@@ -1,4 +1,4 @@
-/* Voxel Fire - Service Worker v6 (SEM CACHE: apaga tudo e sempre busca da rede) */
+/* Voxel Fire - Service Worker v7 (SEM CACHE: apaga tudo e sempre busca da rede) */
 
 self.addEventListener('install', () => {
   self.skipWaiting();
