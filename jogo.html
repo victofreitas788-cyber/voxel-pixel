@@ -8423,7 +8423,7 @@ function initSocial(db){
   }
   function onlAttach(){
     try{SOC.child('online').off('value')}catch(e){}
-    try{SOC.child('online').on('value',onlHandle,function(){onlOK=0;clearTimeout(onlT);onlT=setTimeout(onlAttach,8000)})}catch(e){}
+    try{SOC.child('online').on('value',onlHandle,function(er){onlOK=0;if(!window.__onlWarn){window.__onlWarn=1;say2(/PERMISSION/i.test(String((er&&(er.code||er.message))||''))?'SEM PERMISSÃO PARA LER A LISTA ONLINE (REGRAS)':'ERRO AO LER A LISTA ONLINE')}clearTimeout(onlT);onlT=setTimeout(onlAttach,8000)})}catch(e){}
   }
   onlAttach();
   setInterval(function(){try{if(SOC&&ST.on&&!window.__banned&&!onlOK)onlAttach()}catch(e){}},15000);
