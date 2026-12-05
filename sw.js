@@ -1,4 +1,4 @@
-/* Voxel Fire - Service Worker v3 */
+/* Voxel Fire - Service Worker v4 (TESTE: limpa todo o cache) */
 const CACHE = 'voxel-fire-shell';
 
 self.addEventListener('install', () => {
@@ -6,11 +6,13 @@ self.addEventListener('install', () => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));   // apaga TUDO
+    await self.clients.claim();
+    const abertas = await self.clients.matchAll({ type: 'window' });
+    abertas.forEach((c) => { try { c.navigate(c.url); } catch (err) {} });  // recarrega o jogo
+  })());
 });
 
 self.addEventListener('fetch', (e) => {
