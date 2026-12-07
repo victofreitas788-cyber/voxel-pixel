@@ -6940,13 +6940,15 @@ function csEndRound(S){
  banner(draw?'e':win?'w':'l','<div style="margin-top:6px;color:#fff;text-shadow:2px 2px 0 #000;font-weight:700">AZUL '+S.a+' x '+S.b+' VERMELHO'+(S.dec&&!S.over?'<br>PRÓXIMO: ROUND DECISIVO':'')+'</div>')}
 /* vida de cada vaga vista por este aparelho */
 function csSlot(s){
- if(s===CSM.me)return{hp:PHP,alive:PHP>0,gone:false};
- const F=csF(s);if(!F)return{hp:0,alive:false,gone:true};
- let hp=F.hp,alive=!F.dead&&!F.absent;
+ if(s===CSM.me)return{hp:PHP,alive:PHP>0,gone:false,dn:!!window.__down&&PHP>0};
+ const F=csF(s);if(!F)return{hp:0,alive:false,gone:true,dn:false};
+ let hp=F.hp,alive=!F.dead&&!F.absent,dn=!!F.down;
  if(F.remote){const r=F.net||{};
   if(r.left||r.gone||F.absent)alive=false;
-  else if(F.bot==null&&r.rd===RD&&typeof r.h==='number'){hp=r.h;alive=r.h>0}}
- return{hp:alive?Math.max(0,hp):0,alive:alive,gone:!!F.absent}}
+  else if(F.bot==null&&r.rd===RD&&typeof r.h==='number'){hp=r.h;alive=r.h>0;dn=!!r.dw}
+  /* FIX: humano remoto parado (sem pacotes há 10 s) não conta mais como vivo: antes ficava "congelado" com 200 de vida e a rodada nunca fechava */
+  if(alive&&F.bot==null&&csNow()-(r.t||CSM.rt||0)>10000&&csNow()-(CSM.rt||0)>10000)alive=false}
+ return{hp:alive?Math.max(0,hp):0,alive:alive,gone:!!F.absent,dn:alive&&dn}}
 /* jogador humano sumiu da partida (saiu, caiu a internet ou parou de enviar dados) */
 function csHumanGone(s,ms){
  const r=CSM.P.roster[s];if(!r)return false;if(CSM.out[s]==='1')return true;if(s===CSM.me)return false;
@@ -6976,7 +6978,9 @@ function csHostTick(){
    const m=csMatchOf(S);m.over=1;m.w=w;m.how='wo';csPublish(csState(m,'over',{rows:JSON.stringify(csRows()),dur:Math.round(now-CSM.t0)}));return}}
  if(S.ph==='live'){
   if(CSM.cur!==S.rd)return;
-  const al=[0,0],hp=[0,0];for(let s=0;s<8;s++){const x=csSlot(s),t=csTeam(s);if(x.alive){al[t]++;hp[t]+=x.hp}}
+  const al=[0,0],hp=[0,0],up=[0,0];for(let s=0;s<8;s++){const x=csSlot(s),t=csTeam(s);if(x.alive){al[t]++;hp[t]+=x.hp;if(!x.dn)up[t]++}}
+  /* FIX: time só com derrubados (ninguém em pé para reanimar) está eliminado: antes a rodada travava com todos caídos */
+  for(let t=0;t<2;t++)if(al[t]>0&&up[t]===0){al[t]=0;hp[t]=0}
   let o=CSCore.outcome(al[0],al[1]);
   if(o){if(!CSM.wipeAt)CSM.wipeAt=now;if(now-CSM.wipeAt<CSCore.GRACE_MS)o=null}
   else{CSM.wipeAt=0;if(now-CSM.rt>CSCore.BARRIER_MS+CSCore.ROUND_MS)o=CSCore.timeout(al[0],al[1],hp[0],hp[1])}
