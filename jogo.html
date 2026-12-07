@@ -3110,7 +3110,7 @@ EMO.rest=function(o){const pr=RIGS.get(player);if(!pr||!pr.snap)return;const r=r
  torso(r).forEach(m=>{m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,1)});
  try{const n=nodes(r);if(n.g)n.g.visible=(typeof isGun==='function')?!!isGun(EQ):true;if(n.b)n.b.visible=true}catch(e){}};
 EMO.clone=function(){try{window.__pnHold&&__pnHold(1)}catch(e){}const _mg=window.__moGrp,_mv=_mg?_mg.visible:false;try{if(_mg)_mg.visible=false}catch(e){}   /* a SUA mochila não vai na cópia do boneco dos outros */
-let o;try{o=player.clone(true)}finally{try{if(_mg)_mg.visible=_mv}catch(e){}try{window.__pnHold&&__pnHold(0)}catch(e){}}try{let old;while((old=o.getObjectByName('emo_flag'))&&old.parent)old.parent.remove(old);rmHeart(o);{let mg;while((mg=o.getObjectByName('mochila_royale'))&&mg.parent)mg.parent.remove(mg)}if(EMO.cur)EMO.rest(o)}catch(e){}return o};
+const _no=window.__lobXNo;window.__lobXNo=1;try{window.__wpn&&__wpn.refresh()}catch(e){}let o;try{o=player.clone(true)}finally{window.__lobXNo=_no;try{window.__wpn&&__wpn.refresh()}catch(e){}try{if(_mg)_mg.visible=_mv}catch(e){}try{window.__pnHold&&__pnHold(0)}catch(e){}}try{let old;while((old=o.getObjectByName('emo_flag'))&&old.parent)old.parent.remove(old);rmHeart(o);{let mg;while((mg=o.getObjectByName('mochila_royale'))&&mg.parent)mg.parent.remove(mg)}if(EMO.cur)EMO.rest(o)}catch(e){}return o};
 /* ENTRADA · VIAJANDO NO TEMPO: gira subindo com os braços abertos, fica flutuando e pousa */
 ANS.timetravel={len:3.2,b:{
   /* ENTRADA · VIAJANDO NO TEMPO (T4): o boneco sai do portal roxo (0 a .45s escondido), CAI sem girar e pousa na pose do Homem-Aranha: um joelho flexionado, uma mão no chão e o outro braço aberto para trás */
@@ -6095,7 +6095,7 @@ function netGunVis(F){if(!F||!F.remote||F.bot!=null||!F.gun)return;const own=Str
  if(F.gX){if(wX&&F.gX.parent!==F.gun)F.gun.add(F.gX);F.gX.visible=!!wX}
  if(F.gS){if(wM&&F.gS.parent!==F.gun)F.gun.add(F.gS);F.gS.visible=!!wM}
  if(F.gunM&&(wX||wM))F.gunM.visible=false;
- if(wX&&F.gX&&window.__gunSkinRemote)window.__gunSkinRemote(F.gX,own.indexOf('sx')>=0);if(wM&&F.gS&&window.__natal12Set)window.__natal12Set(F.gS,own.indexOf('sn')>=0)}
+ if(wX&&F.gX&&window.__gunSkinRemote)window.__gunSkinRemote(F.gX,own.indexOf('sx')>=0);if(wM&&F.gS&&window.__natal12Set)window.__natal12Set(F.gS,/(?:^|\.)sn(?:\.|$)/.test(own))}
 // ----- eventos de rede: tiros, barreiras de gelo, dano nos bots -----
 window.__netSend=function(o){if(!window.NETM||!window.NETX)return;o.rd=RD;NETX.ev(o)};
 function netShot2(bi,p){if(!window.NETM||!window.NETX)return;window.__netSend({k:'s',bi:bi,x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100,z:Math.round(p.z*100)/100})}
@@ -10663,7 +10663,8 @@ body.hedit #wsBtn{display:none!important}
 var K={ump:'natal_ump',deagle:'natal_deagle',xm8:'xm8vf',m1014:'natal_m1014'},SK='mf_gs';
 function inv(){try{return JSON.parse(localStorage.getItem('mc_inv')||'[]')||[]}catch(e){return[]}}
 function sel(){try{return JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){return{}}}
-function has(k){if(k==='m1014'){try{var m1=String((window.AFX&&AFX.AFS&&AFX.AFS.me)||localStorage.getItem('mc_ownerme')||'');if(window.OWNER_IDS&&OWNER_IDS.indexOf(m1)>=0)return true}catch(e){}try{if(window.__admIsUnlocked&&window.__admIsUnlocked())return true}catch(e){}var o1=window.GAB&&GAB.OWN?GAB.OWN:inv();return o1.indexOf('k:natal_m1014')>=0}if(k==='xm8'){try{var o0=window.GAB&&GAB.OWN?GAB.OWN:inv();return o0.indexOf('k:xm8vf')>=0||(window.__admAcc===true||!!(window.__admIsUnlocked&&window.__admIsUnlocked()))||(function(){try{var u=firebase.auth().currentUser;return !!u&&u.email==='victofreitas788@gmail.com'}catch(e){return false}})()}catch(e){return false}}return false;try{var o=window.GAB&&GAB.OWN?GAB.OWN:inv();return o.indexOf('k:'+K[k])>=0}catch(e){return false}}
+function ownerNow(){try{var m=String((window.AFX&&AFX.AFS&&AFX.AFS.me)||localStorage.getItem('mc_ownerme')||'');return !!(window.OWNER_IDS&&OWNER_IDS.indexOf(m)>=0)}catch(e){return false}}
+function has(k){if(k==='m1014'){if(ownerNow())return true;var o1=window.GAB&&GAB.OWN?GAB.OWN:inv();return o1.indexOf('k:natal_m1014')>=0}if(k==='xm8'){try{var o0=window.GAB&&GAB.OWN?GAB.OWN:inv();return o0.indexOf('k:xm8vf')>=0||(window.__admAcc===true||!!(window.__admIsUnlocked&&window.__admIsUnlocked()))||(function(){try{var u=firebase.auth().currentUser;return !!u&&u.email==='victofreitas788@gmail.com'}catch(e){return false}})()}catch(e){return false}}return false;try{var o=window.GAB&&GAB.OWN?GAB.OWN:inv();return o.indexOf('k:'+K[k])>=0}catch(e){return false}}
 function on(k){return has(k)&&sel()[k]!==0}
 window.__gunSkinHas=has;window.__gunSkinOn=on;
 /* [LOBBY-XM8] segurar a XM8 (com a skin VF) no lobby: prévia ao tocar no cartão, preferência salva e aviso para o amigo da equipe */
@@ -11653,7 +11654,8 @@ function sv(s){try{wr(LS,JSON.stringify(s))}catch(e){}}
 function st2(){try{var o=JSON.parse(rd(LS2)||'{}')||{};return{lv:Math.max(1,Math.min(5,(o.lv|0)||1)),on:o.on===1?1:0}}catch(e){return{lv:1,on:0}}}
 function sv2(s){try{wr(LS2,JSON.stringify(s))}catch(e){}}
 function inv(){try{return(window.GAB&&GAB.OWN)?GAB.OWN:JSON.parse(localStorage.getItem('mc_inv')||'[]')}catch(e){return[]}}
-function own(){try{return inv().indexOf('k:punho')>=0}catch(e){return false}}
+function ownerNow(){try{var m=String((window.AFX&&AFX.AFS&&AFX.AFS.me)||localStorage.getItem('mc_ownerme')||'');return !!(window.OWNER_IDS&&OWNER_IDS.indexOf(m)>=0)}catch(e){return false}}
+function own(){try{return inv().indexOf('k:punho')>=0||ownerNow()}catch(e){return false}}
 function own2(){try{return inv().indexOf('k:punho2')>=0}catch(e){return false}}
 var M={};function mat(c,o,add){var k=c+'|'+o+'|'+add;return M[k]||(M[k]=new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,blending:add?T.AdditiveBlending:T.NormalBlending}))}
 var BLK=new T.MeshLambertMaterial({color:0x15111f,emissive:0x2a0a4a}),WHT=new T.MeshLambertMaterial({color:0xe6dcff,emissive:0x6a3ab0});
@@ -11662,7 +11664,7 @@ var PD={base:BLK,band:WHT,shell:0xb34dff,p1:0xc77dff,p2:0xffffff,ring1:0xd9a8ff,
 var PAL={d:PD,r:PR},FISTS=[{th:'r',own:own2,st:st2},{th:'d',own:own,st:st}];   /* REGISTRO DOS PUNHOS: th = letra do tema · PAL = cores · FISTS = quem está equipado */
 function box(w,h,d,m,x,y,z){var b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b}
 function st3(){try{var o=JSON.parse(rd('mc_pn3')||'{}')||{};return{lv:5,on:o.on===0?0:1}}catch(e){return{lv:5,on:1}}}
-function own3(){return inv().indexOf('k:punho_natal')>=0}
+function own3(){try{return inv().indexOf('k:punho_natal')>=0||ownerNow()}catch(e){return false}}
 function off3(){wr('mc_pn3','{"on":0}')}
 function buildNatal(){var g=new T.Group(),fx={sh:null,parts:[],rings:[],fl:[],sp:[]},i,j,
  L=function(c,e){return new T.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:e||.3})},R=L(0xe0141c),D=L(0x8c060c),W=L(0xf8f6ff,.45),S=L(0xd8d4f2,.4),Y=L(0xffc21f,.45),H=L(0xfff0a0,.7);
