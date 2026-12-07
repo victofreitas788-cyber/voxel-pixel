@@ -8528,7 +8528,7 @@ function publishMe(){
   var rk=AX().rank?AX().rank():null;
   SOC.child('users/'+id).set({n:nm,av:MYAVD||null,sk:mySkin(),rk:rk?rk.i:null,rp:rk?rk.p:null,g:(window.GDX&&GDX.name())||null}).then(function(){var X=window.NLXP;if(X)return SOC.child('users/'+id).update({lv:X.l,xp:X.x,bw:(window.MFBW?MFBW.n():0),bs:(window.MFBW?MFBW.s():0)})}).then(function(){return window.__ttPubNow&&__ttPubNow(id)}).catch(function(){});
   SOC.child('names/'+nameKey(nm)).set(id);
-  window.__onT=Date.now();SOC.child('online/'+id).set({n:nm,t:window.__onT});   /* [OTIM-FB] guarda o t: o batimento reutiliza e não avisa todo mundo à toa */
+  window.__onT=Date.now();SOC.child('online/'+id).set({n:nm,t:window.__onT,s:(TS||Date.now())});   /* [OTIM-FB] guarda o t: o batimento reutiliza e não avisa todo mundo à toa */
   SOC.child('online/'+id).onDisconnect().remove();
   (window.__guestOn&&window.__guestOn()?SOC.child('top/'+id).remove():SOC.child('top/'+id).set({n:nm,rk:rk?rk.i:0,rp:rk?rk.p:0,s:rk?rk.p:0})).then(function(){window.__pubRetry=0}).catch(function(){if((window.__pubRetry=(window.__pubRetry||0)+1)<=5)setTimeout(function(){try{publishMe()}catch(e){}},8000)});
   pubName=nm;pubRk=rkKey();pubSk=mySkin();
@@ -8636,7 +8636,7 @@ function initSocial(db){
   setInterval(function(){if(ST.on&&(myName()!==pubName||rkKey()!==pubRk||mySkin()!==pubSk))publishMe()},2000);
   // batimento: renova o "ONLINE" a cada 20s (se a 1ª gravação falhar ou a conexão cair, o amigo não fica OFFLINE pra sempre)
   setInterval(function(){try{if(!SOC||!AX()||!ST.on||window.__banned)return;
-    var _id=AX().AFS.me,_r=SOC.child('online/'+_id);_r.set({n:myName(),t:window.__onT||Date.now()}).catch(function(){});_r.onDisconnect().remove()}catch(e){}},60000);   /* [OTIM-FB] mesmo n/t = sem evento para os outros jogadores; só recria se o nó sumiu */   /* [OTIM-FB] 20s -> 60s: cada batimento era enviado a todos os jogadores */
+    var _id=AX().AFS.me,_r=SOC.child('online/'+_id);_r.set({n:myName(),t:window.__onT||Date.now(),s:(TS||Date.now())}).catch(function(){});_r.onDisconnect().remove()}catch(e){}},60000);   /* [OTIM-FB] mesmo n/t = sem evento para os outros jogadores; só recria se o nó sumiu */   /* [OTIM-FB] 20s -> 60s: cada batimento era enviado a todos os jogadores */
   // pedidos recebidos
   SOC.child('inbox/'+ME).on('child_added',function(s){
     var from=s.key,n=String((s.val()||{}).n||'JOGADOR').toUpperCase(),A=AX().AFS;
@@ -8656,8 +8656,15 @@ function initSocial(db){
   /* [FIX-ONLINE] o contador ficava em 1 quando o ouvinte era cancelado (ex.: permissão negada antes do login) e nunca religava.
      Agora religa sozinho: no erro, a cada 15 s se ainda não recebeu nada, e quando a conexão volta. */
   var onlOK=0,onlT=0;
+  /* [ONLINE-REAL] o contador só soma quem foi visto (s) nos últimos 3 min; entradas presas (fantasmas) não contam e, se passam de 30 min, são apagadas */
+  var ONLV={};
+  function onlSeen(v){v=v||{};return +v.s||+v.t||0}
+  function onlCount(){var n=0,now=sNow();for(var k in ONLV){var t=onlSeen(ONLV[k]);if(t&&now-t<180000)n++}return n}
+  function onlRecount(){try{window.__net.n=onlCount();window.__netPaint&&__netPaint()}catch(e){}}
+  function onlClean(){try{var now=sNow(),me=String(AX().AFS.me),c=0;for(var k in ONLV){if(k===me||c>=5)continue;var t=onlSeen(ONLV[k]);if(t&&now-t>1800000){c++;SOC.child('online/'+k).remove().catch(function(){})}}}catch(e){}}
+  setInterval(function(){if(onlOK)onlRecount()},30000);
   function onlHandle(s){
-    onlOK=1;ONL={};var oc=0;s.forEach(function(c){ONL[c.key]=1;oc++});window.__net.n=oc;try{window.__netPaint&&__netPaint()}catch(e){}
+    onlOK=1;ONL={};ONLV={};s.forEach(function(c){ONL[c.key]=1;ONLV[c.key]=c.val()});onlRecount();onlClean();
     AX().AFS.fr.forEach(function(f){f.d=ONL[f.id]?'#3ddc84':'#777'});
     repaint();
   }
