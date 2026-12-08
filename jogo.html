@@ -6702,6 +6702,47 @@ window.__deathPose=function(D,t){
  const _sm=startMatch;startMatch=function(){kn=KMAX;stop();const r=_sm.apply(this,arguments);paint();return r};
  setInterval(paint,150);
 })();
+/* ===== PRESENTE DE NATAL (Gladiadores 1v1 online): 0,1% por partida, 10k a 50k de diamantes, só o primeiro leva ===== */
+(function(){
+ const CHANCE=0.001,MIN=10000,MAX=50000,RAIO=1.6;
+ let G=null;
+ function modelo(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.25});
+  const red=M(0xc90d0d),dark=M(0xa80808),gold=M(0xffc414);
+  const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+  const a=B(.8,.56,.8,dark,0,.28,0);B(.9,.18,.9,red,0,.65,0);
+  B(.18,.56,.82,gold,0,.28,0);B(.82,.56,.18,gold,0,.28,0);B(.18,.2,.92,gold,0,.65,0);B(.92,.2,.18,gold,0,.65,0);
+  B(.14,.14,.14,gold,0,.81,0);
+  for(const k of[-1,1])for(const[x,y]of[[.11,.8],[.21,.84],[.31,.9],[.31,1],[.21,1.04],[.11,.96]])B(.1,.08,.14,gold,k*x,y,0);
+  a.onBeforeRender=()=>{g.rotation.y=performance.now()/1500};return g}
+ /* sorteio pelo código da partida: os dois jogadores chegam ao mesmo resultado */
+ function rng(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;
+  return()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^(h>>>15),h|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+ function clear(){if(!G)return;clearInterval(G.iv);try{G.ref.off('value',G.cb)}catch(e){}world.remove(G.s);G.s.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});G=null}
+ function spot(R){for(let i=0;i<200;i++){const x=(R()*2-1)*(HX-2),z=(R()*2-1)*(HZ-2);
+   if(!COL.some(b=>x>b.x0-.9&&x<b.x1+.9&&z>b.z0-.9&&z<b.z1+.9))return[x,z]}return null}
+ function spawn(){
+  const M=window.NETM;if(!M||M.mode!=='solo'||!AR.on||window.NLROOM||window.CSQ_PLAN||window.__WATCH)return;
+  const R=rng('natal|'+M.mid);if(R()>=CHANCE)return;
+  const prize=MIN+Math.floor(R()*((MAX-MIN)/1000+1))*1000,p=spot(R);if(!p)return;
+  const s=modelo();
+  s.position.set(p[0],0,p[1]);world.add(s);
+  const me=String(window.AFX.AFS.me),g=G={s:s,ref:M.root.child('gift'),busy:0};
+  g.cb=g.ref.on('value',v=>{const w=v.val();if(w&&G===g){s.visible=false;if(String(w)!==me&&!g.busy){say('O ADVERSÁRIO PEGOU O PRESENTE');clear()}}},()=>{});
+  g.iv=setInterval(()=>{
+   if(G!==g)return;
+   if(!AR.on||window.NETM!==M){clear();return}
+   if(g.busy||!s.visible||state!=='game'||window.__spec||window.__down||AR.end||PHP<=0||(window.BAR&&BAR.on))return;
+   if(Math.hypot(player.position.x-p[0],player.position.z-p[1])>RAIO||JH>1.5)return;
+   g.busy=1;
+   g.ref.transaction(cur=>cur===null?me:undefined,(err,ok)=>{
+    if(err){g.busy=0;return}
+    if(ok){window.__diaLegit&&window.__diaLegit(prize);window.__giveDia(prize);say('PRESENTE DE NATAL: +'+prize.toLocaleString('pt-BR')+' DIAMANTES!')}
+    else say('O ADVERSÁRIO PEGOU O PRESENTE');
+    if(G===g)clear()},false);
+  },100);
+ }
+ const _sm=startMatch;startMatch=function(){clear();const r=_sm.apply(this,arguments);try{spawn()}catch(e){console.warn('presente',e)}return r};
+})();
 // ===== GELO (GLOO WALL, estilo Free Fire) =====
 // Modelo 3D: "GLOO WALL free fire" por DBDIEL (https://sketchfab.com/3d-models/gloo-wall-free-fire-326f47e64ce844a18fcf163ebdd31d9f) - licença CC BY 4.0
 // gelo em BLOCOS (voxels de 20 cm) gerado a partir do modelo
